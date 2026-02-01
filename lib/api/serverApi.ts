@@ -1,0 +1,65 @@
+// lib/api/serverApi.ts
+import { cookies } from "next/headers";
+import { nextServer } from "./api";
+import type { User } from "@/types/user";
+import type { FetchNotesResponse, Note, FetchNotesParams } from "@/types/note";
+
+async function buildCookieHeader(): Promise<string> {
+  const cookieStore = await cookies(); 
+  return cookieStore
+    .getAll()
+    .map((c) => `${c.name}=${c.value}`)
+    .join("; ");
+}
+
+export const fetchNotes = async ({
+  page = 1,
+  perPage = 12,
+  search,
+  tag,
+}: FetchNotesParams = {}): Promise<FetchNotesResponse> => {
+  const cookieHeader = await buildCookieHeader();
+
+  const { data } = await nextServer.get<FetchNotesResponse>("/notes", {
+    params: {
+      page,
+      perPage,
+      ...(search ? { search } : {}),
+      ...(tag ? { tag } : {}),
+    },
+    headers: { Cookie: cookieHeader },
+  });
+
+  return data;
+};
+
+export const fetchNoteById = async (id: string): Promise<Note> => {
+  const cookieHeader = await buildCookieHeader();
+
+  const { data } = await nextServer.get<Note>(`/notes/${id}`, {
+    headers: { Cookie: cookieHeader },
+  });
+
+  return data;
+};
+
+export const checkSession = async (): Promise<boolean> => {
+  const cookieHeader = await buildCookieHeader();
+
+  const res = await nextServer.get("/auth/session", {
+    headers: { Cookie: cookieHeader },
+    validateStatus: (status) => status >= 200 && status < 500,
+  });
+
+  return res.status === 200;
+};
+
+export const getMe = async (): Promise<User> => {
+  const cookieHeader = await buildCookieHeader();
+
+  const { data } = await nextServer.get<User>("/users/me", {
+    headers: { Cookie: cookieHeader },
+  });
+
+  return data;
+};

@@ -1,5 +1,5 @@
 {
-  "name": "09-auth",
+  "name": "08-zustand",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,9 +9,17 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "next": "16.1.6",
+    "@tanstack/react-query": "^5.90.20",
+    "axios": "^1.13.3",
+    "cookie": "^1.1.1",
+    "modern-normalize": "^3.0.1",
+    "next": "16.1.4",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "react-hot-toast": "^2.6.0",
+    "react-paginate": "^8.3.0",
+    "use-debounce": "^10.1.0",
+    "zustand": "^5.0.10"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -19,7 +27,7 @@
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "16.1.4",
     "typescript": "^5"
   }
 }
