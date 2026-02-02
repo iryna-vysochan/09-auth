@@ -5,6 +5,7 @@ import 'modern-normalize';
 import Header from '@/components/Header/Header';
 import Footer from '@/components/Footer/Footer';
 import TanStackProvider from '@/components/TanStackProvider/TanStackProvider';
+import AuthProvider from '@/components/AuthProvider/AuthProvider';
 
 const roboto = Roboto({
   display: 'swap',
@@ -46,10 +47,12 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${roboto.variable}`}>
         <TanStackProvider>
-          <Header />
+          <AuthProvider>
+              <Header />
           {children}
           {modal}
           <Footer />
+          </AuthProvider>
         </TanStackProvider>
       </body>
     </html>
