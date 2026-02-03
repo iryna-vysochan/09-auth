@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { nextServer } from "./api";
 import type { User } from "@/types/user";
 import type { FetchNotesResponse, Note, FetchNotesParams } from "@/types/note";
+import type { AxiosResponse } from "axios";
 
 async function buildCookieHeader(): Promise<string> {
   const cookieStore = await cookies(); 
@@ -43,15 +44,15 @@ export const fetchNoteById = async (id: string): Promise<Note> => {
   return data;
 };
 
-export const checkSession = async (): Promise<boolean> => {
+export const checkSession = async (): Promise<AxiosResponse<User | null>> => {
   const cookieHeader = await buildCookieHeader();
 
-  const res = await nextServer.get("/auth/session", {
+  const res = await nextServer.get<User | null>("/auth/session", {
     headers: { Cookie: cookieHeader },
     validateStatus: (status) => status >= 200 && status < 500,
   });
 
-  return res.status === 200;
+  return res;
 };
 
 export const getMe = async (): Promise<User> => {
@@ -59,7 +60,19 @@ export const getMe = async (): Promise<User> => {
 
   const { data } = await nextServer.get<User>("/users/me", {
     headers: { Cookie: cookieHeader },
+    validateStatus: (status) => status >= 200 && status < 500,
   });
 
   return data;
+};
+
+export const checkSessionForProxy = async (
+  cookieHeader: string
+): Promise<boolean> => {
+  const res = await nextServer.get("/auth/session", {
+    headers: { Cookie: cookieHeader },
+    validateStatus: (status) => status >= 200 && status < 500,
+  });
+
+  return res.status === 200;
 };

@@ -1,5 +1,6 @@
 // lib/api/clientApi.ts
 import { nextServer } from "./api";
+import type { AxiosResponse } from "axios";
 import type { User } from "@/types/user";
 import type {
   FetchNotesResponse,
@@ -59,21 +60,14 @@ export const logout = async (): Promise<void> => {
   await nextServer.post("/auth/logout");
 };
 
-export const checkSession = async (): Promise<User | null> => {
+export const checkSession = async (): Promise<AxiosResponse<User | null>> => {
   const res = await nextServer.get<User | null>("/auth/session", {
     validateStatus: (status) => status >= 200 && status < 500,
   });
 
-  const data = res.data;
-
-  if (!data || typeof data !== "object") return null;
-
-  if ("email" in data && "username" in data && "avatar" in data) {
-    return data as User;
-  }
-
-  return null;
+  return res;
 };
+
 export const getMe = async (): Promise<User> => {
   const { data } = await nextServer.get<User>("/users/me");
   return data;

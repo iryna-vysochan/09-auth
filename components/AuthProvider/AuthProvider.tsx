@@ -20,33 +20,34 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
   const [loading, setLoading] = useState(true);
 
 
-  useEffect(() => {
-    let mounted = true;
+useEffect(() => {
+  let mounted = true;
 
-    (async () => {
-      try {
-        const user = await checkSession();
+  (async () => {
+    try {
+      const res = await checkSession();
 
-        if (!mounted) return;
+      if (!mounted) return;
 
-        if (user) {
-          setUser(user);
-        } else {
-          clearIsAuthenticated();
-        }
-      } catch {
-        if (!mounted) return;
+      if (res.status === 200 && res.data) {
+        setUser(res.data);
+      } else {
         clearIsAuthenticated();
-      } finally {
-        if (!mounted) return;
-        setLoading(false);
       }
-    })();
+    } catch {
+      if (!mounted) return;
+      clearIsAuthenticated();
+    } finally {
+      if (!mounted) return;
+      setLoading(false);
+    }
+  })();
 
-    return () => {
-      mounted = false;
-    };
-  }, [setUser, clearIsAuthenticated]);
+  return () => {
+    mounted = false;
+  };
+}, [setUser, clearIsAuthenticated]);
+
 
 
   useEffect(() => {
