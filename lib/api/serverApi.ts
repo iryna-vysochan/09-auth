@@ -68,11 +68,15 @@ export const getMe = async (): Promise<User> => {
 
 export const checkSessionForProxy = async (
   cookieHeader: string
-): Promise<boolean> => {
+): Promise<{ isSessionValid: boolean; setCookie: string[] }> => {
   const res = await nextServer.get("/auth/session", {
     headers: { Cookie: cookieHeader },
     validateStatus: (status) => status >= 200 && status < 500,
   });
+  const setCookie = (res.headers?.["set-cookie"] ?? []) as string[];
 
-  return res.status === 200;
+  return {
+    isSessionValid: res.status === 200,
+    setCookie,
+  };
 };

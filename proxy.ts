@@ -5,6 +5,13 @@ import { checkSessionForProxy } from "@/lib/api/serverApi";
 const privateRoutes = ["/profile", "/notes"];
 const publicRoutes = ["/sign-in", "/sign-up"];
 
+function applySetCookie(res: NextResponse, setCookie: string[]) {
+  for (const cookie of setCookie) {
+    res.headers.append("set-cookie", cookie);
+  }
+  return res;
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -23,17 +30,20 @@ export async function proxy(req: NextRequest) {
       .map((c) => `${c.name}=${c.value}`)
       .join("; ");
 
-    const isSessionValid = await checkSessionForProxy(cookieHeader);
+    const { isSessionValid, setCookie } = await checkSessionForProxy(cookieHeader);
 
     if (!isSessionValid && isPrivateRoute) {
-      return NextResponse.redirect(new URL("/sign-in", req.url));
+      const res = NextResponse.redirect(new URL("/sign-in", req.url));
+      return setCookie.length ? applySetCookie(res, setCookie) : res;
     }
 
     if (isSessionValid && isPublicRoute) {
-      return NextResponse.redirect(new URL("/profile", req.url));
+      const res = NextResponse.redirect(new URL("/profile", req.url));
+      return setCookie.length ? applySetCookie(res, setCookie) : res;
     }
 
-    return NextResponse.next();
+    const res = NextResponse.next();
+    return setCookie.length ? applySetCookie(res, setCookie) : res;
   }
 
   if (!accessToken && isPrivateRoute) {
